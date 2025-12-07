@@ -1,0 +1,82 @@
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE IF NOT EXISTS usuario (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(100) NOT NULL UNIQUE,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  rol ENUM('ADMIN','CLIENTE') NOT NULL,
+  enabled TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NULL,
+  updated_at DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS categoria (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  nombre VARCHAR(150) NOT NULL UNIQUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS producto (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  nombre VARCHAR(200) NOT NULL,
+  descripcion VARCHAR(500),
+  precio BIGINT NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  imagen VARCHAR(255),
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  fecha_creacion DATETIME NULL,
+  categoria_id BIGINT NULL,
+  CONSTRAINT fk_producto_categoria FOREIGN KEY (categoria_id)
+    REFERENCES categoria(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS carrito (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  usuario_id BIGINT NOT NULL UNIQUE,
+  CONSTRAINT fk_carrito_usuario FOREIGN KEY (usuario_id)
+    REFERENCES usuario(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS item_carrito (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  carrito_id BIGINT NOT NULL,
+  producto_id BIGINT NOT NULL,
+  cantidad INT NOT NULL,
+  precio_unitario BIGINT NOT NULL,
+  subtotal BIGINT NOT NULL,
+  CONSTRAINT fk_item_carrito_carrito FOREIGN KEY (carrito_id)
+    REFERENCES carrito(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_item_carrito_producto FOREIGN KEY (producto_id)
+    REFERENCES producto(id) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS boleta (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  numero BIGINT NOT NULL UNIQUE,
+  usuario_id BIGINT NOT NULL,
+  fecha DATETIME NOT NULL,
+  neto BIGINT NOT NULL,
+  iva BIGINT NOT NULL,
+  total BIGINT NOT NULL,
+  direccion VARCHAR(255),
+  region VARCHAR(100),
+  comuna VARCHAR(100),
+  metodo_pago VARCHAR(50),
+  CONSTRAINT fk_boleta_usuario FOREIGN KEY (usuario_id)
+    REFERENCES usuario(id) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS detalle_boleta (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  boleta_id BIGINT NOT NULL,
+  producto_id BIGINT NOT NULL,
+  cantidad INT NOT NULL,
+  precio_unitario BIGINT NOT NULL,
+  subtotal BIGINT NOT NULL,
+  CONSTRAINT fk_detalle_boleta_boleta FOREIGN KEY (boleta_id)
+    REFERENCES boleta(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_detalle_boleta_producto FOREIGN KEY (producto_id)
+    REFERENCES producto(id) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
