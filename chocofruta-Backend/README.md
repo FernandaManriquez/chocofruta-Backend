@@ -21,6 +21,10 @@
 - API: `http://localhost:8081`
 - Swagger: `http://localhost:8081/swagger-ui.html`
 
+## Repositorio Backend
+
+- URL: https://github.com/FernandaManriquez/chocofruta-Backend.git
+
 
 ## Autenticación
 
